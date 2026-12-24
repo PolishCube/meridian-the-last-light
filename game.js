@@ -1,6 +1,5 @@
-import story from './story.js';
-import {Mission, rooms, systems, roomBy, itemBy, clues, device, load, saveKey, add, fresh, matches, reading} from './mission.js';
-import {startFilm, filmAction, $, icon, art} from './film.js';
+import {story, Mission, rooms, systems, roomBy, itemBy, clues, device, load, saveKey, add, fresh, matches, reading} from './mission.js?v=3';
+import {startFilm, filmAction, $, icon, art} from './film.js?v=3';
 
 let game = new Mission(load());
 let state = game.state;
@@ -268,6 +267,8 @@ function settings() {
   modal('Game settings', `${button('motion',state.motion?'Pause motion':'Enable motion','wide')}
     ${button('labels',state.labels?'Hide object names':'Show object names','wide')}
     ${button('replay',icon('play')+' Replay opening','wide')}
+    <article><strong>Captain Vega update</strong><p>After the rescue, open the flight record to see how you used algebra.</p>
+    ${button('update','Check for updates','wide')}</article>
     <article><strong>Play on your iPhone</strong><p>In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.</p>
     <p>Progress is saved in this browser or installed app. It stays on this device.</p></article>
     ${button('restart','New adventure','wide danger')}`);
@@ -347,6 +348,7 @@ document.addEventListener('click',event => {
     case 'later': return steps(step+1);
     case 'review': return finale(Number(id));
     case 'settings': return settings();
+    case 'update': return location.assign('./update.html');
     case 'labels': case 'motion': state[action] = !state[action]; render(); return settings();
     case 'replay': return intro();
     case 'restart':
@@ -373,4 +375,16 @@ document.addEventListener('keydown',e => {
   }
 });
 start();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  // Refresh an older page at launch, without interrupting a turn already in progress.
+  if (navigator.serviceWorker.controller) {
+    const refresh = () => {
+      if ($('#warning').hidden) location.reload();
+    };
+    const keepPlaying = () => navigator.serviceWorker.removeEventListener('controllerchange',refresh);
+    navigator.serviceWorker.addEventListener('controllerchange',refresh,{once:true});
+    document.addEventListener('pointerdown',keepPlaying,{once:true});
+    document.addEventListener('keydown',keepPlaying,{once:true});
+  }
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(() => {});
+}

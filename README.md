@@ -16,10 +16,12 @@ After the rescue, tap **See how you used algebra**. Captain Vega shows how your 
 
 Progress stays in the current browser or installed app on that device. There is no account or cloud save. Use Settings to replay the opening, pause motion, hide object names or start again. A new adventure asks before replacing the saved game.
 
+If the previous ending still appears, open [Update The Last Light](https://polishcube.github.io/meridian-the-last-light/update.html) online in the browser where you play. The game reopens with your progress intact. You can also use **Settings → Check for updates**.
+
 ## Run locally
 
 Serve this directory over HTTP, for example with `python -m http.server 8000`, then visit `http://localhost:8000/`. The site needs no build step or third-party runtime. Offline support needs HTTPS or localhost.
 
-The game data and art come from the original Meridian Windows game. `mission.js` handles progress and equations, `film.js` runs the opening, and `game.js` handles the interface. `sw.js` caches the app and the files listed in `art.js`. Bump its cache version when releasing updated assets.
+The game data and art come from the original Meridian Windows game. `mission.js` handles progress and equations, `film.js` runs the opening, and `game.js` handles the interface. `sw.js` caches the app and the files listed in `art.js`. When releasing updates, increment `release` in `sw.js` and match the `?v=` values in `index.html`, `game.js` and `mission.js` to that number.
 
 For GitHub Pages, publish the root of the `main` branch. All paths are relative to the project site.

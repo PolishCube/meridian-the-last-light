@@ -1,12 +1,20 @@
-importScripts('./art.js');
+const release = '3';
+importScripts('./art.js?v=' + release);
 const prefix = 'meridian-last-light-';
-const version = prefix + '2';
-const shell = ['./', './index.html', './manifest.webmanifest', './style.css', './game.js', './story.js',
+const version = prefix + release;
+const shell = ['./', './index.html', './update.html', './manifest.webmanifest', './style.css', './game.js', './story.js',
   './film.js', './mission.js', './art.js', './icon-180.png', './icon-192.png', './icon-512.png', ...images];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(version).then(cache => cache.addAll(
-    shell.map(path => new Request(new URL(path, self.registration.scope), {cache:'reload'}))
-  )));
+  event.waitUntil((async () => {
+    const cache = await caches.open(version);
+    await cache.addAll(shell.map(path => {
+      const url = new URL(path,self.registration.scope);
+      if (/\.(js|css)$/.test(path)) url.searchParams.set('v',release);
+      return new Request(url,{cache:'reload'});
+    }));
+    // Only replace the previous offline copy once the entire release is ready.
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

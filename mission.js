@@ -1,5 +1,6 @@
-import story from './story.js';
+import story from './story.js?v=3';
 
+export {story};
 export const rooms = story.rooms;
 export const systems = rooms.filter(r => r.puzzle);
 export const roomBy = id => rooms.find(r => r.id === id);
