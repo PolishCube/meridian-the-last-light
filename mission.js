@@ -1,4 +1,4 @@
-import story from './story.js?v=3';
+import story from './story.js?v=4';
 
 export {story};
 export const rooms = story.rooms;

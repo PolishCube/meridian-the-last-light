@@ -14,7 +14,9 @@ After the rescue, tap **See how you used algebra**. Captain Vega shows how your 
 2. Enable **Open as Web App** if shown and tap **Add**.
 3. Open Meridian from the Home Screen while connected so it can store its files for offline play.
 
-Progress stays in the current browser or installed app on that device. There is no account or cloud save. Use Settings to replay the opening, pause motion, hide object names or start again. A new adventure asks before replacing the saved game.
+Progress stays in the current browser or installed app on that device. There is no account or cloud save. Use **Settings** to replay the opening, pause motion or hide object names.
+
+To start over, open **Deck map** or **Settings**, tap **Reset progress**, then **Reset and restart**. This clears only The Last Light's progress here. Your settings and other saves stay the same.
 
 If the previous ending still appears, open [Update The Last Light](https://polishcube.github.io/meridian-the-last-light/update.html) online in the browser where you play. The game reopens with your progress intact. You can also use **Settings → Check for updates**.
 

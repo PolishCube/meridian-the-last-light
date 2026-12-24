@@ -1,5 +1,5 @@
-import {story, Mission, rooms, systems, roomBy, itemBy, clues, device, load, saveKey, add, fresh, matches, reading} from './mission.js?v=3';
-import {startFilm, filmAction, $, icon, art} from './film.js?v=3';
+import {story, Mission, rooms, systems, roomBy, itemBy, clues, device, load, saveKey, add, fresh, matches, reading} from './mission.js?v=4';
+import {startFilm, filmAction, $, icon, art} from './film.js?v=4';
 
 let game = new Mission(load());
 let state = game.state;
@@ -208,7 +208,8 @@ function modal(title,html) {
   $('#content').scrollTop = 0;
 }
 function map() {
-  modal('Deck map', `<p>Choose an open room to travel there.</p><div class="map">${rooms.map(r =>
+  modal('Deck map', `<div class="controls"><p>Choose an open room.</p>${button('restart','Reset progress','danger')}</div>
+    <div class="map">${rooms.map(r =>
     `<button data-do="travel" data-id="${r.id}" ${!game.open(r)?'disabled':''} class="${game.room===r?'here':''}">
     <img src="${game.image(r)}" alt=""><div><small>${r===game.room?'You are here':game.done(r)?'Restored':!game.open(r)?'Locked':r.puzzle?'Open':'Crew'}</small>
     <strong>${r.title}</strong><span>${game.open(r)?game.objective(r):'Needs '+roomBy(r.requiredRooms[0]).title}</span></div></button>`).join('')}</div>`);
@@ -264,14 +265,14 @@ function hint() {
     ${solving ? button('steps','Show me the steps','wide') : ''}${solving && n+1<hints.length ? button('hint','Next hint','primary wide') : button('close','Back to room','primary wide')}`);
 }
 function settings() {
-  modal('Game settings', `${button('motion',state.motion?'Pause motion':'Enable motion','wide')}
+  modal('Game settings', `${button('replay',icon('play')+' Replay opening','wide')}
+    ${button('restart','Reset progress','wide danger')}
+    ${button('motion',state.motion?'Pause motion':'Enable motion','wide')}
     ${button('labels',state.labels?'Hide object names':'Show object names','wide')}
-    ${button('replay',icon('play')+' Replay opening','wide')}
     <article><strong>Captain Vega update</strong><p>After the rescue, open the flight record to see how you used algebra.</p>
     ${button('update','Check for updates','wide')}</article>
     <article><strong>Play on your iPhone</strong><p>In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.</p>
-    <p>Progress is saved in this browser or installed app. It stays on this device.</p></article>
-    ${button('restart','New adventure','wide danger')}`);
+    <p>Progress is saved in this browser or installed app. It stays on this device.</p></article>`);
 }
 function finale(index = -1) {
   if (!game.complete) return;
@@ -352,8 +353,9 @@ document.addEventListener('click',event => {
     case 'labels': case 'motion': state[action] = !state[action]; render(); return settings();
     case 'replay': return intro();
     case 'restart':
-      return modal('Start over?', `<p>This replaces your progress on this device, including all repairs, items and crew requests.</p>
-        ${button('close','Keep my progress','primary wide') + button('reset','Replace save and restart','wide danger')}`);
+      modal('Reset progress?', `<p>This permanently erases your save for <strong>The Last Light</strong> in this browser or app. Your settings and other saves stay the same.</p>
+        ${button('close','Keep my progress','primary wide') + button('reset','Reset and restart','wide danger')}`);
+      return $('#content [data-do=close]').focus({preventScroll:true});
     case 'reset':
       sheet.close();
       game = new Mission({...fresh(),motion:state.motion,labels:state.labels});
