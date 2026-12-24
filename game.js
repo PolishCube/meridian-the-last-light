@@ -235,14 +235,21 @@ function objects() {
     icon(game.locked(s)?'lock':s.kind==='exit'?'arrow':s.kind==='character'?'talk':game.seen(s.id)?'check':'search') +
     (s.kind==='exit'?'Go to '+roomBy(s.targetRoomId).title:s.title),'wide object',s.id)).join(''));
 }
+function diagram(frame) {
+  const tiles = g => [
+    g.unknowns && (g.unknowns === 1 ? 'one x tile' : g.unknowns+' x tiles'),
+    g.counters && (g.counters === 1 ? 'one dot' : g.counters+' dots')
+  ].filter(Boolean).join(' and ');
+  const side = (label,groups) => `<div><strong>${label}</strong>${groups.map(g =>
+    `<div class="group"><span>${g.label}</span><div class="tiles" role="img" aria-label="${tiles(g)}">${'<b>x</b>'.repeat(g.unknowns)}${'<i></i>'.repeat(g.counters)}</div></div>`).join('')}</div>`;
+  return `<div class="diagram">${side(frame.leftLabel,frame.left)}${side(frame.rightLabel,frame.right)}</div>`;
+}
 function steps(index) {
   step = index;
   const frames = game.room.puzzle.workbench;
   const frame = frames[index];
-  const side = (label,groups) => `<div><strong>${label}</strong>${groups.map(g =>
-    `<div class="group"><span>${g.label}</span><div class="tiles">${'<b>x</b>'.repeat(g.unknowns)}${'<i></i>'.repeat(g.counters)}</div></div>`).join('')}</div>`;
   modal('Pip’s sketchbook',`<small>Step ${index+1} of ${frames.length}</small><h2 class="equation">${frame.equation}</h2>
-    <div class="diagram">${side(frame.leftLabel,frame.left)}${side(frame.rightLabel,frame.right)}</div>
+    ${diagram(frame)}
     <p>${frame.caption}</p><p>Each dot is one unit. Each x is the same unknown amount.</p>
     <div class="controls">${index ? button('earlier','Back') : ''}${index<frames.length-1 ? button('later','Next step '+icon('arrow'),'primary') : button('close','Back to room','primary')}</div>`);
 }
@@ -265,8 +272,32 @@ function settings() {
     <p>Progress is saved in this browser or installed app. It stays on this device.</p></article>
     ${button('restart','New adventure','wide danger')}`);
 }
-function finale() {
-  modal('Lumen is home',`<div class="ending">${art('lumen')}<small>Everyone accounted for</small><p>${story.finale}</p>${button('close','Back aboard the Meridian','primary wide')}</div>`);
+function finale(index = -1) {
+  if (!game.complete) return;
+  const review = systems.filter(r => game.done(r)).flatMap(({puzzle}) =>
+    (puzzle.workbench || []).filter(frame => frame.review).map(frame => ({puzzle,frame})));
+  // Keep short calculations together when the captain’s words wrap on a phone.
+  const maths = text => text.replace(/\b(?:\d+|x)(?: [+=−÷] (?:\d+|x))+\b/g,'<strong class="calculation">$&</strong>');
+  const captain = line => `<div class="captain">${art('vega')}<div><b>Captain Vega</b>
+    ${index >= 0 ? `<small>${index+1} of ${review.length}</small>` : ''}<p>${maths(line)}</p></div></div>`;
+  if (index < 0) {
+    modal('Lumen is home',`<div class="ending">${art('lumen')}<small>Everyone accounted for</small>
+      ${story.finale.split('\n\n').map(line => `<p>${line}</p>`).join('')}</div>
+      ${captain(story.reviewIntro)}
+      <div class="controls">${button('review','See how you used algebra '+icon('arrow'),'primary',0)}</div>`);
+  } else {
+    const {puzzle,frame} = review[index];
+    const equation = frame === puzzle.workbench.at(-1) ? puzzle.solution : frame.equation;
+    const next = index === review.length-1
+      ? button('close','Back aboard the Meridian','primary')
+      : button('review',(frame.review.action || 'Next repair')+icon('arrow'),'primary',index+1);
+    modal(puzzle.name,`<div class="review">
+      ${captain(frame.review.dialogue)}
+      <h2 class="equation">${equation}</h2>${diagram(frame)}
+      <p>${maths(frame.review.explanation)}</p>
+      <div class="controls">${button('review','Back','',index-1)}${next}</div></div>`);
+  }
+  $('#sheetTitle').focus({preventScroll:true});
 }
 function start() {
   $('main').hidden = !state.intro;
@@ -314,6 +345,7 @@ document.addEventListener('click',event => {
     case 'steps': return steps(0);
     case 'earlier': return steps(step-1);
     case 'later': return steps(step+1);
+    case 'review': return finale(Number(id));
     case 'settings': return settings();
     case 'labels': case 'motion': state[action] = !state[action]; render(); return settings();
     case 'replay': return intro();

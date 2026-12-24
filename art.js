@@ -43,5 +43,6 @@ const images = [
   "art/sky.webp",
   "art/tether.webp",
   "art/tool.webp",
+  "art/vega.webp",
   "art/window.webp"
 ];

@@ -6,6 +6,8 @@ The Meridian stops on the way home. Mike is trapped in the Lookout. When he taps
 
 Explore nine rooms, help Mike and Rae, and get six systems running with algebra. Follow the gold marker or tap **Look** for a list of everything in the room. The **Deck map** opens the places you can reach. **Ask Pip** gives hints and **Show me the steps** illustrates the equations.
 
+After the rescue, tap **See how you used algebra**. Captain Vega shows how your clicks freed Mike and why sharing the battery cells equally powered the radio. Tap **Read flight record** to revisit the explanation.
+
 ## Play on iPhone
 
 1. Open the game in Safari. Use Share and choose **Add to Home Screen**.

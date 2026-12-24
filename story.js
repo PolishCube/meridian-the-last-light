@@ -128,7 +128,12 @@ export default {
                 "unknowns": 0,
                 "counters": 8
               }
-            ]
+            ],
+            "review": {
+              "dialogue": "The first 3 dots are the marks we started with. Each click added one mark. How many clicks (x) got us to 8?",
+              "explanation": "The equals sign (=) means both sides have the same value. If we take 3 away from both sides, they’ll still be equal.",
+              "action": "Take away 3"
+            }
           },
           {
             "equation": "x = ?",
@@ -148,7 +153,11 @@ export default {
                 "unknowns": 0,
                 "counters": 5
               }
-            ]
+            ],
+            "review": {
+              "dialogue": "Taking away the 3 starting marks leaves just x on the left. On the right, 8 − 3 = 5. So you needed 5 clicks.",
+              "explanation": "Let’s put 5 in place of x to check. 3 + 5 = 8. That’s exactly when Mike’s hatch opened!"
+            }
           }
         ],
         "companionReaction": "I’m free! Come up to the Lookout. You’ve got to see what’s knocking back.",
@@ -403,7 +412,12 @@ export default {
                 "unknowns": 0,
                 "counters": 12
               }
-            ]
+            ],
+            "review": {
+              "dialogue": "To power the radio, you shared 12 cells equally among 3 trays. This time, x stands for the number of cells in one tray.",
+              "explanation": "Each dot is one cell. The trays hold x + x + x cells in all. We write that as 3x, which means 3 times x.",
+              "action": "Share the 12 cells equally"
+            }
           },
           {
             "equation": "3x = 12",
@@ -443,7 +457,12 @@ export default {
                 "unknowns": 0,
                 "counters": 4
               }
-            ]
+            ],
+            "review": {
+              "dialogue": "Match each tray to a pile of cells. If we know how many cells are in one pile, we know x.",
+              "explanation": "Divide both sides by 3. That gives us one tray on the left and one pile of cells on the right.",
+              "action": "Look at one tray"
+            }
           },
           {
             "equation": "x = ?",
@@ -463,7 +482,11 @@ export default {
                 "unknowns": 0,
                 "counters": 4
               }
-            ]
+            ],
+            "review": {
+              "dialogue": "Count the dots in one pile. 12 ÷ 3 = 4, so you put 4 cells in each tray. Let’s check all three trays. 4 + 4 + 4 = 12.",
+              "explanation": "Five clicks and four cells per tray. Each time, you found the number that made both sides equal. That’s algebra!"
+            }
           }
         ],
         "companionReaction": "I heard a voice! Tune the receiver in the Signal Array. I think I know who it is.",
@@ -1214,5 +1237,6 @@ export default {
       "icon": "inhaler"
     }
   ],
-  "completeDialogue": "Lumen is home, and the crew is safe. We can finally set a course of our own."
+  "completeDialogue": "Lumen is home, and the crew is safe. We can finally set a course of our own.",
+  "reviewIntro": "You freed Mike in 5 clicks! In algebra we can write that puzzle as 3 + x = 8. The letter x stands for the number of clicks."
 };
