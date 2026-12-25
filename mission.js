@@ -1,4 +1,4 @@
-import story from './story.js?v=4';
+import story from './story.js?v=5';
 
 export {story};
 export const rooms = story.rooms;
@@ -12,7 +12,7 @@ export const saveKey = 'meridian.the-last-light.v1';
 export function fresh() {
   return {
     room: rooms[0].id, solved: [], seen: [], found: [], used: [], visited: [rooms[0].id],
-    drafts: {}, hints: {}, intro: false, labels: true, motion: !matchMedia('(prefers-reduced-motion: reduce)').matches
+    drafts: {}, hints: {}, intro: false, labels: true, muted: false, motion: !matchMedia('(prefers-reduced-motion: reduce)').matches
   };
 }
 export function load() {
@@ -55,15 +55,15 @@ export class Mission {
     return 'art/' + r.id + '-' + stage + '.webp';
   }
   objective(r = this.room) {
-    if (this.done(r)) return 'System restored';
+    if (this.done(r)) return 'Puzzle solved';
     if (r.id === 'galley') {
-      if (this.helping('rae')) return 'Rae has the helm.';
+      if (this.helping('rae')) return 'Rae is steering.';
       if (this.found('inhaler')) return 'Give Rae her inhaler.';
-      if (this.seen('rae')) return 'Fetch Rae’s inhaler.';
+      if (this.seen('rae')) return 'Find Rae’s inhaler.';
     }
-    if (r.id === 'med-bay' && this.found('inhaler')) return this.used('rae') ? 'Inhaler returned.' : 'Return to Rae.';
-    if (r.id === 'lookout' && this.helping('mike')) return this.complete ? 'Mike is off duty.' : 'Mike is on watch.';
-    if (r.id === 'reactor-core' && !r.puzzle.requiredCrew.every(id => this.helping(id))) return 'Get the crew in position.';
+    if (r.id === 'med-bay' && this.found('inhaler')) return this.used('rae') ? 'Rae has her inhaler.' : 'Take the inhaler to Rae.';
+    if (r.id === 'lookout' && this.helping('mike')) return this.complete ? 'Mike is resting.' : 'Mike is watching the light.';
+    if (r.id === 'reactor-core' && !r.puzzle.requiredCrew.every(id => this.helping(id))) return 'Get help from Mike and Rae.';
     return r.objective;
   }
   describe(s, r = this.room) {
@@ -82,7 +82,7 @@ export class Mission {
     });
     const inspect = (s,guide) => ({
       action:'inspect', target:s.id, guide,
-      label: s.kind === 'character' ? 'Talk to ' + s.title : 'Inspect ' + s.title.toLowerCase()
+      label: s.kind === 'character' ? 'Talk to ' + s.title : 'Check ' + s.title.toLowerCase()
     });
     if (held && (fit?.requiredItemId !== held || !this.crewReady))
       return {action:'away',label:'Put away ' + itemBy(held).name.toLowerCase(),guide:'You can keep this in your kit for later.'};
@@ -92,35 +92,35 @@ export class Mission {
     if (r.puzzle && !this.done() && this.crewReady) {
       if (fit) {
         const id = fit.requiredItemId, name = itemBy(id).name.toLowerCase();
-        if (this.found(id)) return {action:'fit',label:'Use ' + name,target:fit.id,guide:`Fit the ${name} to the ${fit.title.toLowerCase()}.`};
+        if (this.found(id)) return {action:'fit',label:'Use ' + name,target:fit.id,guide:`Use the ${name} on the ${fit.title.toLowerCase()}.`};
         const source = rooms.find(x => x.hotspots.some(s => s.itemId === id));
         if (source !== r) return travel(source.id,`Get the ${name} from the ${source.title} first.`);
-        return inspect(r.hotspots.find(s => s.itemId === id),'Look in the toolkit for a red multitool.');
+        return inspect(r.hotspots.find(s => s.itemId === id),'Find the red tool in the toolkit.');
       }
       const target = device(r);
       if (selected === target) return {action:'answer',label:r.puzzle.actionLabel,guide:r.puzzle.question};
-      return inspect(target,`Check the ${target.title.toLowerCase()} to see what it needs.`);
+      return inspect(target,`Check the ${target.title.toLowerCase()} to start the puzzle.`);
     }
     const pickup = r.hotspots.find(s => s.itemId && !this.found(s.itemId) && !this.locked(s));
     if (pickup) return inspect(pickup,r.pickupHint || 'Look for the little yellow star on Rae’s inhaler.');
     const mike = this.open(roomBy('lookout')) && !this.helping('mike');
     const rae = !this.helping('rae');
-    if (mike && r.id === 'lookout') return inspect(r.hotspots[0],'Ask Mike to track the light through his telescope.');
+    if (mike && r.id === 'lookout') return inspect(r.hotspots[0],'Ask Mike to watch the light through his telescope.');
     if (rae && r.id === 'galley') {
-      if (this.found('inhaler')) return {action:'fit',target:'rae',label:'Give Rae her inhaler',guide:'Rae can take the helm once she has her inhaler.'};
+      if (this.found('inhaler')) return {action:'fit',target:'rae',label:'Give Rae her inhaler',guide:'Rae needs her inhaler before she can steer.'};
       if (!this.seen('rae')) return inspect(fit, this.helping('mike') ? 'Tell Rae her brother is safe. Find out how you can help.' : 'Ask the pilot how you can help.');
-      return travel('med-bay','Rae left her blue space inhaler in the lit cabinet next door.');
+      return travel('med-bay','Look for Rae’s blue inhaler in the cabinet in Med Bay.');
     }
-    if (mike && !(rae && this.found('inhaler'))) return travel('lookout','Check on Mike. We need someone to track the blinking light.');
-    if (rae) return travel('galley',this.found('inhaler') ? 'Bring the space inhaler back to Rae.' : 'Rae can hold the ship steady. Check on her in the Galley.');
+    if (mike && !(rae && this.found('inhaler'))) return travel('lookout','Ask Mike to watch the blinking light.');
+    if (rae) return travel('galley',this.found('inhaler') ? 'Take the blue inhaler to Rae.' : 'Rae can steer the ship. Talk to her in the Galley.');
     const next = systems.find(x => this.open(x) && !this.done(x));
     const guides = {
-      'docking-bay':'Free Mike’s hatch by releasing the docking clamps.',
-      'coolant-lab':'Thaw the radio cable so we can hear the signal.',
-      'shield-workshop':'Use the brass key to power the radio.',
-      'signal-array':'Mike heard a voice. Tune the receiver to find out who’s calling.',
-      'cargo-hold':'Rae thinks Lumen should be in Cargo. Check the cradle.',
-      'reactor-core':'Mike has Lumen in sight and Rae has the helm. Head for the winch.'
+      'docking-bay':'Turn the crank in the Docking Bay to open Mike’s door.',
+      'coolant-lab':'Start the pump. Warm liquid will melt the ice on the radio cable.',
+      'shield-workshop':'Use the brass key to open the battery rack and power the radio.',
+      'signal-array':'Mike heard a voice! Tune the radio to find out who’s calling.',
+      'cargo-hold':'The ship says Lumen is back. Check the lockers in the Cargo Hold.',
+      'reactor-core':'Mike can see Lumen. Rae is steering. Take the cable to the winch.'
     };
     return travel(next.id,guides[next.id]);
   }
@@ -129,11 +129,11 @@ export class Mission {
 export function reading(id, n) {
   return {
     'docking-bay': `3 + ${n} = ${3+n} marks`,
-    'coolant-lab': n < 3 ? 'You need at least 3 litres to transfer.' : `${n} − 3 = ${n-3} litres left`,
-    'shield-workshop': `3 × ${n} = ${3*n} cells`,
-    'signal-array': `2 × ${n} + 2 = ${2*n+2} pulses`,
+    'coolant-lab': n < 3 ? 'The blue tank sent 3 litres. Start with at least 3.' : `${n} − 3 = ${n-3} litres left`,
+    'shield-workshop': `3 × ${n} = ${3*n} batteries`,
+    'signal-array': `2 × ${n} + 2 = ${2*n+2} flashes`,
     'cargo-hold': `${n} + ${n+1} = ${2*n+1} total`,
-    'reactor-core': `Ignition ${2*n+2} · Reserve ${n+11}`
+    'reactor-core': `Left ${2*n+2} · Right ${n+11}`
   }[id];
 }
 

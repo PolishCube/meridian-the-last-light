@@ -1,9 +1,9 @@
 const shots = [
-  ['Departure','Pip','Last survey done. Engines on. Come on, we might just make it home for breakfast!', ['planet','ship']],
-  ['Lookout  /  Emergency stop','Mike','Whoa! The engines just cut out. Rae? My hatch won’t budge!', ['lookout-start','shutter','shutter']],
-  ['Galley  /  Crew intercom','Rae','The docking clamps jammed my brother’s hatch. Please get Mike out of the Lookout. I’ll take the helm.', ['galley-start','rae-close','desk']],
-  ['Lookout  /  Port window','Mike','Hang on. I tapped twice on the glass… and that little light out there blinked twice back.', ['planet','window','light','mike-close']],
-  ['Docking Bay  /  Manual release','Pip','Let’s free Mike and find out who’s calling. See that red tool? It’ll open the crank cover.', ['docking-bay-start']]
+  ['Heading home','Pip','Our work here is done. Let’s head home. We might even make it back for breakfast!', ['planet','ship']],
+  ['Lookout  /  Sudden stop','Mike','Whoa! The engines stopped. Rae, I’m stuck in the Lookout! The door won’t open.', ['lookout-start','shutter','shutter']],
+  ['Galley  /  Pilot','Rae','Mike is my brother. Please help him open that door. I’ll steer the ship from here.', ['galley-start','rae-close','desk']],
+  ['Lookout  /  Window','Mike','Wait. I tapped twice on the glass. That little light outside blinked twice back!', ['planet','window','light','mike-close']],
+  ['Docking Bay  /  Door','Pip','See the toolkit near the floor? Take the red tool. We’ll use it to open the cover on the door crank.', ['docking-bay-start']]
 ];
 export const $ = selector => document.querySelector(selector);
 export const icon = name => `<svg aria-hidden="true" class="i"><use href="#${name}"/></svg>`;
@@ -40,7 +40,7 @@ function show(i) {
   $('#line').innerHTML = `${art(who === 'Pip' ? 'pip' : who.toLowerCase() + '-worried')}<div><b>${who}</b><small>${place}</small><p>${line}</p></div>`;
   $('#reel').innerHTML = shots.map((_,n) => `<span class="${n===index?'now':n<index?'past':''}"></span>`).join('');
   $('[data-do=prev]').disabled = !index;
-  $('[data-do=advance]').innerHTML = (index === shots.length-1 ? 'Board ship' : 'Next') + icon('arrow');
+  $('[data-do=advance]').innerHTML = (index === shots.length-1 ? 'Start rescue' : 'Next') + icon('arrow');
   elapsed = 0;
   host.style.setProperty('--elapsed','0%');
   if (paused) for (const animation of $('#screen').getAnimations({subtree:true})) animation.currentTime = 3400;

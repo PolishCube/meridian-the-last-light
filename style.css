@@ -230,6 +230,8 @@ dialog:has(.captain) .controls{margin-top:14px}
 #opening{min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top,0px));display:flex;flex-direction:column;justify-content:center;background:#071328}
 #opening header{padding:12px var(--pad)}
 #opening header button{border:none;color:#d3e3f6;font-size:14px}
+#opening [data-do=sound]{margin-left:auto}
+@media(max-width:370px){#opening [data-do=skip] .i{display:none}}
 #screen{overflow:hidden;position:relative;isolation:isolate;flex:1 0 auto;min-height:285px;max-height:655px;container-type:inline-size;background:#101c45 url(art/sky.webp) center/cover}
 #screen>img{position:absolute;max-width:none;pointer-events:none;animation-fill-mode:both}
 .titles{position:absolute;left:7%;top:12%;line-height:1.13;text-shadow:0 3px 20px #070e2b;z-index:3}

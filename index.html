@@ -7,14 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Meridian">
-  <meta name="description" content="A space mystery in nine rooms. Follow a blinking light, meet the Meridian crew and use algebra to bring everyone home.">
+  <meta name="description" content="Explore nine rooms on a spaceship. Solve six algebra puzzles and help the crew get home.">
   <title>Meridian · The Last Light</title>
   <link rel="apple-touch-icon" href="./icon-180.png">
   <link rel="icon" href="./icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css?v=4">
-  <link rel="modulepreload" href="./story.js?v=4">
-  <script type="module" src="./game.js?v=4"></script>
+  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="modulepreload" href="./story.js?v=5">
+  <script type="module" src="./game.js?v=5"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -37,16 +37,20 @@
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
     <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
     <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
   </defs></svg>
   <div id="opening" hidden>
-    <header><div class="brand"><svg><use href="#planet"/></svg>MERIDIAN</div><button data-do="skip">Skip intro <svg class="i"><use href="#arrow"/></svg></button></header>
+    <header><div class="brand"><svg><use href="#planet"/></svg>MERIDIAN</div>
+      <button data-do="sound" aria-label="Mute sound"></button>
+      <button data-do="skip">Skip intro <svg class="i"><use href="#arrow"/></svg></button></header>
     <div id="screen" aria-hidden="true"></div>
     <section class="captions">
       <div id="reel"></div>
       <div id="line" aria-live="polite"></div>
       <div class="controls">
-        <button data-do="prev" aria-label="Previous shot"><svg class="i"><use href="#back"/></svg></button>
+        <button data-do="prev" aria-label="Previous scene"><svg class="i"><use href="#back"/></svg></button>
         <button data-do="pause"></button>
         <button class="primary" data-do="advance"></button>
       </div>
@@ -72,7 +76,7 @@
       <button data-do="notes"><svg class="i"><use href="#book"/></svg>Notebook</button>
       <button data-do="hint"><img src="./art/pip.webp" alt="">Ask Pip</button>
     </nav>
-    <div id="warning" role="alert" hidden>Saving is unavailable. Keep this tab open to continue.</div>
+    <div id="warning" role="alert" hidden>We can’t save your progress. Keep this tab open to keep playing.</div>
   </main>
   <dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheetHead"><h2 id="sheetTitle" tabindex="-1"></h2><button data-do="close" aria-label="Close"><svg class="i"><use href="#close"/></svg></button></div><div id="content"></div></dialog>
   <noscript>Enable JavaScript to play The Last Light.</noscript>

@@ -1,9 +1,10 @@
-const release = '4';
+const release = '5';
 importScripts('./art.js?v=' + release);
 const prefix = 'meridian-last-light-';
 const version = prefix + release;
 const shell = ['./', './index.html', './update.html', './manifest.webmanifest', './style.css', './game.js', './story.js',
-  './film.js', './mission.js', './art.js', './icon-180.png', './icon-192.png', './icon-512.png', ...images];
+  './film.js', './mission.js', './art.js', './audio.js', './icon-180.png', './icon-192.png', './icon-512.png', ...images,
+  ...['ship','inspect','tool','door','retry','restored'].map(name => './audio/' + name + '.wav')];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(version);
