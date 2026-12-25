@@ -1,8 +1,4 @@
-// A Home Screen app can get stuck resuming Web Audio on iOS. Play media
-// directly in the tap handler there, including on iPads in desktop mode.
-const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-let context, started = false, muted = false;
+let context, resumeTimer, started = false, muted = false;
 const clips = new Map();
 const effects = new Set();
 const media = new Map();
@@ -12,6 +8,8 @@ async function playFile(name,loop) {
   if (!file || file.error) {
     file = new Audio();
     file.crossOrigin = 'anonymous';
+    file.setAttribute('playsinline','');
+    file.setAttribute('webkit-playsinline','');
     file.src = `./audio/${name}.wav`;
     file.loop = loop;
     media.set(name,file);
@@ -66,6 +64,23 @@ async function play(name,loop) {
   return context.state === 'running';
 }
 
+// An iOS Home Screen app can leave resume() pending indefinitely. Fall back
+// to direct playback if it stalls, and ignore old attempts after a pause.
+function resume() {
+  function finish() {
+    if (resumeTimer !== timer) return;
+    clearTimeout(timer);
+    resumeTimer = null;
+    if (context.state === 'running' || muted || document.hidden) return;
+    context.close().catch(() => {});
+    context = null;
+    clips.clear();
+    playFile('ship',true);
+  }
+  const timer = resumeTimer = setTimeout(finish,1500);
+  context.resume().then(finish,finish);
+}
+
 export function startAudio() {
   if (muted || document.hidden) return;
   if (!started) {
@@ -73,21 +88,14 @@ export function startAudio() {
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
     } catch { /* Audio session selection is optional. */ }
-    if (!appleMobile) {
-      try { context = new AudioContext(); }
-      catch { /* Use media elements when Web Audio is unavailable. */ }
-    }
+    // Loop one decoded buffer on the audio clock, including on iPad.
+    // A looping media element can pause while seeking back to the start.
+    try { context = new AudioContext(); }
+    catch { /* Use media elements when Web Audio is unavailable. */ }
     if (context) play('ship',true);
   }
   if (!context || media.has('ship')) playFile('ship',true);
-  if (context && context.state !== 'running') {
-    context.resume().catch(() => {
-      if (!context || muted || document.hidden) return;
-      context.close().catch(() => {});
-      context = null;
-      playFile('ship',true);
-    });
-  }
+  if (context && context.state !== 'running' && !resumeTimer) resume();
 }
 
 export function cue(name) {
@@ -95,6 +103,8 @@ export function cue(name) {
 }
 
 function pause() {
+  clearTimeout(resumeTimer);
+  resumeTimer = null;
   for (const file of media.values()) file.pause();
   for (const source of effects) source.stop();
   effects.clear();

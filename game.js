@@ -1,6 +1,6 @@
-import {story, Mission, rooms, systems, roomBy, itemBy, clues, device, load, saveKey, add, fresh, matches, reading} from './mission.js?v=6';
-import {startFilm, filmAction, $, icon, art} from './film.js?v=6';
-import {startAudio, setMuted, cue} from './audio.js?v=6';
+import {story, Mission, rooms, systems, roomBy, itemBy, clues, device, load, saveKey, add, fresh, matches, reading} from './mission.js?v=7';
+import {startFilm, filmAction, $, icon, art} from './film.js?v=7';
+import {startAudio, setMuted, cue} from './audio.js?v=7';
 
 let game = new Mission(load());
 let state = game.state;
@@ -53,6 +53,33 @@ function marker(s,next) {
     <span>${icon(symbol)}<small>${locked && s.kind==='exit' ? '' : name}</small></span></button>`;
 }
 
+// Leave the current room painted while a new view decodes, even on rapid taps.
+let pendingBackground;
+async function showBackground(room) {
+  const src = game.image(room);
+  const current = $('#scene .background');
+  if (current?.getAttribute('src') === src) {
+    pendingBackground = null;
+    return;
+  }
+  if (pendingBackground?.getAttribute('src') === src) return;
+  const image = new Image();
+  image.className = 'background';
+  image.alt = room.title + ' aboard the Meridian';
+  image.src = src;
+  pendingBackground = image;
+  try {
+    await image.decode();
+    if (pendingBackground !== image) return;
+    if (current) current.replaceWith(image);
+    else $('#scene').prepend(image);
+  } catch {
+    // Keep the previous picture and retry on the next render.
+  } finally {
+    if (pendingBackground === image) pendingBackground = null;
+  }
+}
+
 function render() {
   const r = game.room, next = lead();
   document.body.classList.toggle('still',!state.motion);
@@ -61,8 +88,8 @@ function render() {
   $('#deck').textContent = r.puzzle ? 'DECK 0' + (rooms.indexOf(r)+1) : 'CREW';
   $('#room').textContent = r.title;
   $('#scene').classList.toggle('minimal',!state.labels);
-  $('#scene').innerHTML = `<img class="background" src="${game.image()}" alt="${r.title} aboard the Meridian">
-    ${r.hotspots.map(s => marker(s,next)).join('')}
+  showBackground(r);
+  $('#markers').innerHTML = `${r.hotspots.map(s => marker(s,next)).join('')}
     <button class="bot" data-do="hint" aria-label="Pip’s hint">${art(game.done()?'pip-happy':'pip')}</button>`;
   const speaker = message.speaker;
   const face = speaker === 'Pip' ? game.done()?'pip-happy':'pip' : speaker.toLowerCase() + (game.helping(speaker.toLowerCase())?'':'-worried');

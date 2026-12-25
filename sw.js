@@ -1,4 +1,4 @@
-const release = '6';
+const release = '7';
 importScripts('./art.js?v=' + release);
 const prefix = 'meridian-last-light-';
 const version = prefix + release;
