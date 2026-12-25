@@ -8,7 +8,7 @@ Explore nine rooms and solve six algebra puzzles. Follow the gold marker or tap 
 
 After the rescue, tap **See how you used algebra**. Captain Vega explains how you opened Mike’s door and shared the batteries equally. Choose **Read flight record** to see the ending and the explanation again.
 
-## Play on iPhone
+## Play on iPhone or iPad
 
 1. Open the game in Safari. Use Share and choose **Add to Home Screen**.
 2. Enable **Open as Web App** if shown and tap **Add**.
@@ -16,7 +16,9 @@ After the rescue, tap **See how you used algebra**. Captain Vega explains how yo
 
 Your browser or app saves your progress on this device. Use **Settings** to watch the opening again, pause motion or hide object names.
 
-Sound starts after your first tap or key press. Use the speaker button in the opening or **Settings** during play to mute or unmute the ship hum and effects. The game remembers your choice, even after a restart. Sound pauses when the tab is hidden.
+Sound starts after your first tap or key press. Use the speaker button in the opening or **Settings** during play to mute or unmute the ship hum and effects. The game remembers your choice and pauses sound when you switch apps.
+
+To check your speakers, open **Settings**, tap **Unmute sound** if needed, then **Test sound**. Listen for a chime. If you hear nothing, check the volume and whether sound is going to headphones or another device.
 
 To start over, open **Deck map** or **Settings**, tap **Reset progress**, then **Reset and restart**. This clears only The Last Light's progress here. Your settings and other saves stay the same.
 

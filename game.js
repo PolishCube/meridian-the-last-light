@@ -1,6 +1,6 @@
-import {story, Mission, rooms, systems, roomBy, itemBy, clues, device, load, saveKey, add, fresh, matches, reading} from './mission.js?v=5';
-import {startFilm, filmAction, $, icon, art} from './film.js?v=5';
-import {startAudio, setMuted, cue} from './audio.js?v=5';
+import {story, Mission, rooms, systems, roomBy, itemBy, clues, device, load, saveKey, add, fresh, matches, reading} from './mission.js?v=6';
+import {startFilm, filmAction, $, icon, art} from './film.js?v=6';
+import {startAudio, setMuted, cue} from './audio.js?v=6';
 
 let game = new Mission(load());
 let state = game.state;
@@ -276,20 +276,33 @@ function soundControls() {
   const label = state.muted ? 'Unmute sound' : 'Mute sound';
   const symbol = icon(state.muted ? 'mute' : 'volume');
   const opening = $('#opening [data-do=sound]');
-  opening.innerHTML = symbol;
+  opening.innerHTML = symbol + '<span>' + label + '</span>';
   opening.setAttribute('aria-label',label);
   const control = $('#content [data-do=sound]');
-  if (control) control.innerHTML = symbol + label;
+  if (control) {
+    control.innerHTML = symbol + label;
+    $('[data-do=test-sound]').disabled = state.muted;
+    $('#soundStatus').textContent = '';
+  }
+}
+async function testSound() {
+  const status = $('#soundStatus');
+  status.textContent = 'Listen for a chime. If you hear nothing, check your volume and headphones.';
+  const played = await cue('restored');
+  if (!played && !state.muted && !document.hidden) {
+    status.textContent = 'Sound didn’t start. Tap Test sound to try again.';
+  }
 }
 function settings() {
   modal('Game settings', `${button('replay',icon('play')+' Replay opening','wide')}
     ${button('restart','Reset progress','wide danger')}
-    ${button('sound','','wide')}
+    <div class="soundControls">${button('sound','')}${button('test-sound',icon('play')+' Test sound')}</div>
+    <p id="soundStatus" role="status"></p>
     ${button('motion',state.motion?'Pause motion':'Turn on motion','wide')}
     ${button('labels',state.labels?'Hide object names':'Show object names','wide')}
     <article><strong>Need a hint?</strong><p>Choose Ask Pip for a clue. Choose Show me the steps to see the puzzle in pictures.</p>
     ${button('update','Check for updates','wide')}</article>
-    <article><strong>Play on your iPhone</strong><p>In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.</p>
+    <article><strong>Play on your iPhone or iPad</strong><p>In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.</p>
     <p>This browser or app saves your progress on this device.</p></article>`);
   soundControls();
 }
@@ -345,14 +358,17 @@ document.addEventListener('click',event => {
     setMuted(state.muted);
     soundControls();
     persist();
-    if (!state.muted) { startAudio(); cue('inspect'); }
+    if (!state.muted) { startAudio(); cue('restored'); }
     return;
   }
   startAudio();
   const el = event.target.closest('button[data-do]');
   if (!el) return;
   const {do:action, id} = el.dataset;
-  if (!$('#opening').hidden) return filmAction(action);
+  if (!$('#opening').hidden) {
+    cue('inspect');
+    return filmAction(action);
+  }
   switch (action) {
     case 'close': return sheet.close();
     case 'spot': sheet.close(); return inspect(spotBy(id));
@@ -381,6 +397,7 @@ document.addEventListener('click',event => {
     case 'later': return steps(step+1);
     case 'review': return finale(Number(id));
     case 'settings': return settings();
+    case 'test-sound': return testSound();
     case 'update': return location.assign('./update.html');
     case 'labels': case 'motion': state[action] = !state[action]; render(); return settings();
     case 'replay': return intro();

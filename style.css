@@ -99,6 +99,9 @@ body:has(dialog[open]){overflow:hidden}
 #content{padding:16px 18px 22px;overflow-y:auto;overscroll-behavior:contain}
 #content>:first-child{margin-top:0}
 #content p{white-space:pre-line}
+.soundControls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.soundControls button{flex:1 0 auto}
+#soundStatus:not(:empty){margin-top:10px;font-size:15px}
 article{border-top:1px solid var(--edge);margin-top:16px;padding-top:14px}
 article p,.item p{margin-top:6px;font-size:15px;font-weight:400}
 article small,.map small,.equation{color:var(--mint)}
@@ -231,6 +234,7 @@ dialog:has(.captain) .controls{margin-top:14px}
 #opening header{padding:12px var(--pad)}
 #opening header button{border:none;color:#d3e3f6;font-size:14px}
 #opening [data-do=sound]{margin-left:auto}
+@media(max-width:540px){#opening [data-do=sound] span{display:none}}
 @media(max-width:370px){#opening [data-do=skip] .i{display:none}}
 #screen{overflow:hidden;position:relative;isolation:isolate;flex:1 0 auto;min-height:285px;max-height:655px;container-type:inline-size;background:#101c45 url(art/sky.webp) center/cover}
 #screen>img{position:absolute;max-width:none;pointer-events:none;animation-fill-mode:both}
